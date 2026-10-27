@@ -585,6 +585,21 @@ body:not(.is-mobile) .mod-community-modal .community-item:is(:hover, .is-selecte
   box-shadow: inset 3px 0 var(--omarchy-pane-active);
 }
 
+/* Primary actions use a pale fill; small status markers keep their accent. */
+body:is(.theme-light, .theme-dark) button.mod-cta,
+body:is(.theme-light, .theme-dark) button.is-primary,
+body:is(.theme-light, .theme-dark) button.lifeos-control-button--primary {
+  color: var(--text-normal);
+  background: color-mix(in srgb, var(--interactive-accent) 10%, transparent);
+  box-shadow: none;
+}
+body:is(.theme-light, .theme-dark) button.mod-cta:hover:not(:disabled),
+body:is(.theme-light, .theme-dark) button.is-primary:hover:not(:disabled),
+body:is(.theme-light, .theme-dark) button.lifeos-control-button--primary:hover:not(:disabled) {
+  color: var(--text-normal);
+  background: color-mix(in srgb, var(--interactive-accent) 16%, transparent);
+}
+
 /* Canvas cards read as small tiled windows; focus stays visible while dragging. */
 body:not(.is-mobile) .canvas-node-container {
   background: var(--background-primary-alt);
