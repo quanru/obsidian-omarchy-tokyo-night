@@ -1,5 +1,7 @@
 # Omarchy Tokyo Night
 
+<img src="images/icon.svg" alt="Omarchy Tokyo Night" width="96" />
+
 An Obsidian theme inspired by Omarchy's Tokyo Night palette, with a light mode based on the community Tokyo Day palette. It keeps Obsidian's native layout and font settings and works offline without plugins or extra fonts.
 
 ## Install
