@@ -1,4 +1,4 @@
-/* @size-limit-exempt Generated distribution CSS. Edit src/*.css and run node build.mjs. */
+/* @size-limit-exempt Generated distribution CSS. Generated from the theme sources and shared list styles. */
 /* Omarchy Tokyo Night — independent Obsidian theme.
  * Palette and heading mapping: omacom/omarchy (MIT), see LICENSE.
  * Light palette: kayleg/omarchy-tokyo-day and folke/tokyonight.nvim (MIT).
@@ -166,7 +166,7 @@ body.theme-light {
   --text-normal: #3760bf;
   --text-muted: #52649b;
   --text-faint: #6172b0;
-  --text-on-accent: #13141c;
+  --text-on-accent: #ffffff;
   --text-accent: #2e7de9;
   --text-accent-hover: #2568c5;
   --text-error: #f52a65;
@@ -234,7 +234,7 @@ body.theme-light {
   --blockquote-background-color: rgb(46 125 233 / 6%);
   --checkbox-color: #2e7de9;
   --checkbox-color-hover: #2568c5;
-  --checkbox-marker-color: #13141c;
+  --checkbox-marker-color: #ffffff;
   --checkbox-border-color: #6172b0;
   --checklist-done-color: #52649b;
   --table-border-color: #a1a6c5;
@@ -600,6 +600,10 @@ body:is(.theme-light, .theme-dark) button.lifeos-control-button--primary:hover:n
   background: color-mix(in srgb, var(--interactive-accent) 16%, transparent);
 }
 
+body:is(.theme-light, .theme-dark) .mod-settings .setting-item-control button:not(:disabled):active {
+  background-color: color-mix(in srgb, var(--interactive-accent) 22%, var(--background-primary));
+}
+
 /* Canvas cards read as small tiled windows; focus stays visible while dragging. */
 body:not(.is-mobile) .canvas-node-container {
   background: var(--background-primary-alt);
@@ -755,4 +759,97 @@ body.is-mobile .prompt .prompt-input {
 :is(.theme-dark, .theme-light) :is(button, input, textarea, select, a):focus-visible {
   outline: 2px solid var(--interactive-accent);
   outline-offset: 2px;
+}
+
+.markdown-preview-section > :is(.el-h1, .el-h2, .el-h3) > :is(h1, h2, h3) {
+  text-wrap: balance;
+}
+
+.markdown-preview-section > .el-p > p {
+  text-wrap: pretty;
+  text-autospace: normal;
+}
+
+.markdown-preview-section > .el-p > p code {
+  text-autospace: no-autospace;
+}
+
+/* Opt in on the scrolling element itself. Keep fixed headers and actions outside it. */
+@property --studio-scroll-start-fade {
+  syntax: '<length>';
+  inherits: false;
+  /* stylelint-disable-next-line length-zero-no-unit -- Registered <length> requires a dimension. */
+  initial-value: 0px;
+}
+
+@property --studio-scroll-end-fade {
+  syntax: '<length>';
+  inherits: false;
+  /* stylelint-disable-next-line length-zero-no-unit -- Registered <length> requires a dimension. */
+  initial-value: 0px;
+}
+
+@keyframes studio-scroll-start-fade {
+  from {
+    --studio-scroll-start-fade: 0px;
+  }
+
+  to {
+    --studio-scroll-start-fade: 14px;
+  }
+}
+
+@keyframes studio-scroll-end-fade {
+  from {
+    --studio-scroll-end-fade: 14px;
+  }
+
+  to {
+    --studio-scroll-end-fade: 0px;
+  }
+}
+
+@supports (animation-timeline: scroll(self block)) and (animation-range: 0% 14px) {
+  @media (forced-colors: none) and (prefers-contrast: no-preference) {
+    :is(.nav-files-container, .search-result-container, .tag-container):not(:focus-within, :focus-visible) {
+      mask-image: linear-gradient(
+        var(--studio-scroll-fade-direction, to bottom),
+        transparent,
+        #000 var(--studio-scroll-start-fade),
+        #000 calc(100% - var(--studio-scroll-end-fade)),
+        transparent
+      );
+      animation:
+        studio-scroll-start-fade auto linear both,
+        studio-scroll-end-fade auto linear both;
+      animation-timeline: scroll(self block), scroll(self block);
+
+      /* Scroll metrics can differ by a few pixels at fractional zoom and with overlay scrollbars. */
+      animation-range:
+        3px 17px,
+        calc(100% - 17px) calc(100% - 3px);
+    }
+
+    /* stylelint-disable selector-class-pattern -- Shared inline-axis modifier. */
+    .studio-scroll-edge-fade--inline:not(:focus-within, :focus-visible) {
+      --studio-scroll-fade-direction: to right;
+
+      animation-timeline: scroll(self inline), scroll(self inline);
+    }
+
+    .studio-scroll-edge-fade--inline:dir(rtl) {
+      --studio-scroll-fade-direction: to left;
+    }
+
+    /* stylelint-enable selector-class-pattern */
+
+    @media (prefers-reduced-motion: reduce) {
+      :is(.nav-files-container, .search-result-container, .tag-container):not(:focus-within, :focus-visible) {
+        animation-timing-function: step-end, step-end;
+        animation-range:
+          3px 4px,
+          calc(100% - 4px) calc(100% - 3px);
+      }
+    }
+  }
 }
