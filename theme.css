@@ -297,15 +297,12 @@ body:not(.is-mobile) .workspace-split.mod-root {
 
 body:not(.is-mobile) .workspace-split.mod-root .workspace-tabs {
   counter-increment: omarchy-pane;
+  background: var(--background-secondary);
 }
 
 body:not(.is-mobile) .workspace-tab-header-container {
   background: var(--background-secondary);
   border-bottom: 1px solid var(--omarchy-pane-border);
-}
-
-body:not(.is-mobile) .workspace-split.mod-root .workspace-tabs {
-  background: var(--background-secondary);
 }
 
 body:not(.is-mobile) .workspace-split.mod-root .workspace-tab-container {
@@ -342,7 +339,7 @@ body:not(.is-mobile) .workspace-split.mod-root .workspace-tab-header-inner-title
 
 body:not(.is-mobile)
   .workspace-split.mod-root
-  .workspace-tabs:has(.workspace-leaf.mod-active)
+  .workspace-tabs.mod-active
   .workspace-tab-header.is-active
   .workspace-tab-header-inner-title::before {
   color: var(--omarchy-pane-active);
@@ -724,39 +721,39 @@ body.is-mobile .prompt .prompt-input {
   font-family: var(--font-monospace);
 }
 
-:is(.theme-dark, .theme-light) .markdown-rendered pre {
+.markdown-rendered pre {
   background: var(--omarchy-code-background);
   border: 1px solid var(--omarchy-pane-border);
   border-top-color: var(--omarchy-pane-active);
   border-radius: 2px;
 }
 
-:is(.theme-dark, .theme-light) .markdown-rendered .callout {
+.markdown-rendered .callout {
   border: 1px solid var(--omarchy-pane-border);
   border-left: 2px solid var(--omarchy-pane-active);
   border-radius: 2px;
 }
 
-:is(.theme-dark, .theme-light) .markdown-rendered h1 {
+.markdown-rendered h1 {
   border-bottom: 1px solid var(--omarchy-rule);
   padding-bottom: 0.3em;
 }
 
-:is(.theme-dark, .theme-light) .markdown-rendered h2 {
+.markdown-rendered h2 {
   border-left: 3px solid var(--h2-color);
   padding-left: 0.6em;
 }
 
-:is(.theme-dark, .theme-light) .markdown-rendered :is(th, td) {
+.markdown-rendered :is(th, td) {
   border-color: var(--omarchy-rule);
 }
 
 /* Keep native font preferences and mobile navigation intact. */
-:is(.theme-dark, .theme-light) .search-result-file-title {
+.search-result-file-title {
   color: var(--text-accent);
 }
 
-:is(.theme-dark, .theme-light) :is(button, input, textarea, select, a):focus-visible {
+:is(button, input, textarea, select, a):focus-visible {
   outline: 2px solid var(--interactive-accent);
   outline-offset: 2px;
 }
@@ -774,81 +771,61 @@ body.is-mobile .prompt .prompt-input {
   text-autospace: no-autospace;
 }
 
-/* Opt in on the scrolling element itself. Keep fixed headers and actions outside it. */
-@property --studio-scroll-start-fade {
-  syntax: '<length>';
-  inherits: false;
-  /* stylelint-disable-next-line length-zero-no-unit -- Registered <length> requires a dimension. */
-  initial-value: 0px;
-}
-
-@property --studio-scroll-end-fade {
-  syntax: '<length>';
-  inherits: false;
-  /* stylelint-disable-next-line length-zero-no-unit -- Registered <length> requires a dimension. */
-  initial-value: 0px;
-}
-
-@keyframes studio-scroll-start-fade {
-  from {
-    --studio-scroll-start-fade: 0px;
-  }
-
-  to {
-    --studio-scroll-start-fade: 14px;
-  }
-}
-
-@keyframes studio-scroll-end-fade {
-  from {
-    --studio-scroll-end-fade: 14px;
-  }
-
-  to {
-    --studio-scroll-end-fade: 0px;
-  }
-}
-
-@supports (animation-timeline: scroll(self block)) and (animation-range: 0% 14px) {
+/* Compositor-only scroll edge fade for Obsidian sidebar lists. */
+@supports (container-type: scroll-state) {
   @media (forced-colors: none) and (prefers-contrast: no-preference) {
-    :is(.nav-files-container, .search-result-container, .tag-container):not(:focus-within, :focus-visible) {
-      mask-image: linear-gradient(
-        var(--studio-scroll-fade-direction, to bottom),
-        transparent,
-        #000 var(--studio-scroll-start-fade),
-        #000 calc(100% - var(--studio-scroll-end-fade)),
-        transparent
-      );
-      animation:
-        studio-scroll-start-fade auto linear both,
-        studio-scroll-end-fade auto linear both;
-      animation-timeline: scroll(self block), scroll(self block);
-
-      /* Scroll metrics can differ by a few pixels at fractional zoom and with overlay scrollbars. */
-      animation-range:
-        3px 17px,
-        calc(100% - 17px) calc(100% - 3px);
+    .nav-files-container {
+      --studio-fade-top: calc(var(--size-4-1) * -1);
+      --studio-fade-bottom: calc(var(--size-4-6) * -1);
     }
 
-    /* stylelint-disable selector-class-pattern -- Shared inline-axis modifier. */
-    .studio-scroll-edge-fade--inline:not(:focus-within, :focus-visible) {
-      --studio-scroll-fade-direction: to right;
-
-      animation-timeline: scroll(self inline), scroll(self inline);
+    .search-result-container {
+      --studio-fade-top: calc(var(--size-4-3) * -1);
+      --studio-fade-bottom: calc(var(--size-4-3) * -1);
     }
 
-    .studio-scroll-edge-fade--inline:dir(rtl) {
-      --studio-scroll-fade-direction: to left;
+    .tag-container {
+      --studio-fade-top: calc(var(--size-4-3) * -1);
+      --studio-fade-bottom: calc(var(--size-4-8) * -1);
     }
 
-    /* stylelint-enable selector-class-pattern */
+    :is(.nav-files-container, .search-result-container, .tag-container) {
+      container-type: scroll-state;
+    }
 
-    @media (prefers-reduced-motion: reduce) {
-      :is(.nav-files-container, .search-result-container, .tag-container):not(:focus-within, :focus-visible) {
-        animation-timing-function: step-end, step-end;
-        animation-range:
-          3px 4px,
-          calc(100% - 4px) calc(100% - 3px);
+    :is(.nav-files-container, .search-result-container, .tag-container)::before,
+    :is(.nav-files-container, .search-result-container, .tag-container)::after {
+      content: '';
+      position: sticky;
+      z-index: 1;
+      display: block;
+      height: 14px;
+      opacity: 0;
+      pointer-events: none;
+      will-change: opacity;
+    }
+
+    :is(.nav-files-container, .search-result-container, .tag-container)::before {
+      top: var(--studio-fade-top, 0);
+      margin-bottom: -14px;
+      background: linear-gradient(to bottom, var(--background-secondary), transparent);
+    }
+
+    :is(.nav-files-container, .search-result-container, .tag-container)::after {
+      bottom: var(--studio-fade-bottom, 0);
+      margin-top: -14px;
+      background: linear-gradient(to top, var(--background-secondary), transparent);
+    }
+
+    @container scroll-state(scrollable: top) {
+      :is(.nav-files-container, .search-result-container, .tag-container)::before {
+        opacity: 1;
+      }
+    }
+
+    @container scroll-state(scrollable: bottom) {
+      :is(.nav-files-container, .search-result-container, .tag-container)::after {
+        opacity: 1;
       }
     }
   }
